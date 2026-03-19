@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Results</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Quiz Results</h1>
+    </header>
+
+    <main>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>User</th>
+                    <th>Subject</th>
+                    <th>Chapter</th>
+                    <th>Score</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody id="resultsTable"></tbody>
+        </table>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        async function loadResults() {
+            const results = await fetchData("results");
+            const tbody = document.getElementById("resultsTable");
+            tbody.innerHTML = "";
+
+            results.forEach(r => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+          <td>${new Date(r.date).toLocaleString()}</td>
+          <td>${r.username}</td>
+          <td>${r.subject}</td>
+          <td>${r.chapter}</td>
+          <td>${r.score}</td>
+          <td>${r.total}</td>
+        `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        loadResults();
+    </script>
+</body>
+
+</html>

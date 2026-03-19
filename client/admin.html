@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Admin Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        form {
+            margin-bottom: 20px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 8px;
+            margin: 5px 0;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            margin-top: 40px;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Quiz Admin Panel</h1>
+
+    <!-- Add Subject -->
+    <h2>Add Subject</h2>
+    <form id="subjectForm">
+        <input type="text" id="subjectName" placeholder="Subject Name" required>
+        <button type="submit">Add Subject</button>
+        <div id="subjectMsg"></div>
+    </form>
+
+    <!-- Add Chapter -->
+    <h2>Add Chapter</h2>
+    <form id="chapterForm">
+        <select id="chapterSubject" required></select>
+        <input type="text" id="chapterName" placeholder="Chapter Name" required>
+        <button type="submit">Add Chapter</button>
+        <div id="chapterMsg"></div>
+    </form>
+
+    <!-- Add MCQ -->
+    <h2>Add MCQ</h2>
+    <form id="mcqForm">
+        <select id="mcqChapter" required></select>
+        <input type="text" id="mcqQuestion" placeholder="Question" required>
+        <input type="text" id="option1" placeholder="Option 1" required>
+        <input type="text" id="option2" placeholder="Option 2" required>
+        <input type="text" id="option3" placeholder="Option 3" required>
+        <input type="text" id="option4" placeholder="Option 4" required>
+        <input type="text" id="mcqAnswer" placeholder="Correct Answer" required>
+        <button type="submit">Add MCQ</button>
+        <div id="mcqMsg"></div>
+    </form>
+
+    <script>
+        // Backend base URL
+        const API_BASE = "http://localhost:5000/api";
+
+        // --- Helpers ---
+        async function fetchSubjects() {
+            const res = await fetch(`${API_BASE}/subjects`);
+            return await res.json();
+        }
+        async function fetchChapters() {
+            const res = await fetch(`${API_BASE}/chapters`);
+            return await res.json();
+        }
+
+        // Populate dropdowns
+        async function populateDropdowns() {
+            const subjects = await fetchSubjects();
+            const chapters = await fetchChapters();
+
+            const chapterSubjectSelect = document.getElementById("chapterSubject");
+            chapterSubjectSelect.innerHTML = "";
+            subjects.forEach(s => {
+                const opt = document.createElement("option");
+                opt.value = s.name;
+                opt.textContent = s.name;
+                chapterSubjectSelect.appendChild(opt);
+            });
+
+            const mcqChapterSelect = document.getElementById("mcqChapter");
+            mcqChapterSelect.innerHTML = "";
+            chapters.forEach(c => {
+                const opt = document.createElement("option");
+                opt.value = c.name;
+                opt.textContent = c.name;
+                mcqChapterSelect.appendChild(opt);
+            });
+        }
+
+        // --- Subject Form ---
+        document.getElementById("subjectForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("subjectName").value;
+            try {
+                const res = await fetch(`${API_BASE}/subjects`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name })
+                });
+                const data = await res.json();
+                document.getElementById("subjectMsg").textContent = "Subject added!";
+                document.getElementById("subjectMsg").className = "success";
+                document.getElementById("subjectName").value = "";
+                populateDropdowns();
+            } catch (err) {
+                document.getElementById("subjectMsg").textContent = err.message;
+                document.getElementById("subjectMsg").className = "error";
+            }
+        });
+
+        // --- Chapter Form ---
+        document.getElementById("chapterForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const subject = document.getElementById("chapterSubject").value;
+            const name = document.getElementById("chapterName").value;
+            try {
+                const res = await fetch(`${API_BASE}/chapters`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ subject, name })
+                });
+                const data = await res.json();
+                document.getElementById("chapterMsg").textContent = "Chapter added!";
+                document.getElementById("chapterMsg").className = "success";
+                document.getElementById("chapterName").value = "";
+                populateDropdowns();
+            } catch (err) {
+                document.getElementById("chapterMsg").textContent = err.message;
+                document.getElementById("chapterMsg").className = "error";
+            }
+        });
+
+        // --- MCQ Form ---
+        document.getElementById("mcqForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const chapter = document.getElementById("mcqChapter").value;
+            const question = document.getElementById("mcqQuestion").value;
+            const options = [
+                document.getElementById("option1").value,
+                document.getElementById("option2").value,
+                document.getElementById("option3").value,
+                document.getElementById("option4").value
+            ];
+            const answer = document.getElementById("mcqAnswer").value;
+
+            try {
+                const res = await fetch(`${API_BASE}/mcqs`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chapter, question, options, answer })
+                });
+                const data = await res.json();
+                document.getElementById("mcqMsg").textContent = "MCQ added!";
+                document.getElementById("mcqMsg").className = "success";
+                document.getElementById("mcqForm").reset();
+            } catch (err) {
+                document.getElementById("mcqMsg").textContent = err.message;
+                document.getElementById("mcqMsg").className = "error";
+            }
+        });
+
+        // Initial population
+        populateDropdowns();
+    </script>
+
+</body>
+
+</html>
